@@ -1,0 +1,8 @@
+path: /Users/R0m43ss/source/repos/TestMachineAlertHandler/data/data_train
+train: images/train
+val: images/train
+
+names:
+  0: machine
+  1: worker
+  2: fence
