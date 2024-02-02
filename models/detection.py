@@ -72,12 +72,12 @@ class DetectionData:
         parts = [(0, half), (half + 1, video_length)]
 
         ret, frame = cap.read()
-        frame_count = 0
+        current_frame = 0
         while ret:
-            frame_count += 1
+            current_frame += 1
             for i, part in enumerate(parts):
                 start, end = part
-                if start <= frame_count <= end:
+                if start <= current_frame <= end:
                     results = model(frame)[0]
                     for result in results.boxes.data.tolist():
                         x1, y1, x2, y2, score, class_id = result
