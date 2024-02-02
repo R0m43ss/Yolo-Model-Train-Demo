@@ -7,11 +7,11 @@ import numpy as np
 class Worker(object): 
     __id = 0
     __distances = np.array([])
-    __distances_per_video = np.array([np.array([]), np.array([])])
+    __distances_per_video = [np.array([]), np.array([])]
 
     def __init__(self, id, distances, index = 0):
-        self.__id = id
-        self.__distances = distances
+        self.__id = id        
+        self.__distances = distances     
         if 0 <= index <= 1:
             self.__distances_per_video[index] = distances
     
@@ -27,55 +27,40 @@ class Worker(object):
         return len(self.__distances) >= count
 
     def is_distance_decreasing(self) -> Boolean:
-        if len(self.__distances_per_video[0]) > 0 | len(self.__distances_per_video[1]) > 0:
-            avg_first = np.average(self.__distances_per_video[[0])
-            avg_last = np.average(self.__distances_per_video[[1])   
-            if avg_first == 0:
-                return True
-            if avg_last == 0:
-                return False
-                
-            return avg_first > avg_last
+        avg_first = 0        
+        avg_last = 0
 
-        if len(self.__distances) == 0:
+        length_first = len(self.__distances_per_video[0])
+        length_last = len(self.__distances_per_video[1])
+
+        if len(self.__distances_per_video[0]) > 0:
+            avg_first = np.average(self.__distances_per_video[0])
+            
+        if len(self.__distances_per_video[1]) > 0:
+            avg_last = np.average(self.__distances_per_video[1])   
+            
+        if avg_first == 0 and avg_last == 0:
             return False
-        
-        splitted = np.array_split(self.__distances, 2)
+        if avg_first == 0 and avg_last > 0:
+            return self.__decreasing(self.__distances_per_video[1], 1)
+        if avg_last == 0 and avg_first > 0:
+            return self.__decreasing(self.__distances_per_video[0], 0)
+                
+        return avg_first > avg_last
+
+    def __decreasing(self, distances, index, depth = 1):
+        if depth > 2:
+            return index == 1
+
+        splitted = np.array_split(distances, 2)
         avg_first = np.average(splitted[0])
-        avg_last = np.average(splitted[1])
+        avg_last = np.average(splitted[1])     
         
-        # min_elem = self.__distances.min()
-        # max_elem = self.__distances.max()
-        
-        # min_index = self.__distances.argmin()
-        # max_index = self.__distances.argmax()
-        
-        # increasing = np.all(np.diff(self.__moving_average()) > 0)
-        # decreasing = self.__is_decreasing()
+        if avg_first == 0 and avg_last == 0:
+            return False
+        if avg_first == 0 and avg_last > 0:
+            return self.__decreasing(splitted[1], 1, depth = depth + 1)
+        if avg_last == 0 and avg_first > 0:
+            return self.__decreasing(splitted[0], 0, depth = depth + 1)
 
         return avg_first > avg_last
-    
-    # def __moving_average(self):
-    #     n = len(self.__distances) - 1
-        
-    #     ret = np.cumsum(self.__distances, dtype=float)
-    #     ret[n:] = ret[n:] - ret[:-n]
-    #     return ret[n - 1:] / n
-    
-    # def __is_decreasing(self):
-    #     check={}
-    #     temp = []
-    #     for m, n in enumerate(self.__distances):
-    #         try:
-    #             if self.__distances[m] < self.__distances[m + 1]:
-    #                 temp.append('Increasing')
-    #             else:
-    #                 temp.append('Decreasing')
-    #         except IndexError:
-    #             pass
-    #     check[temp.count('Increasing')] = False
-    #     check[temp.count('Decreasing')] = True
-
-    #     return check[max(check)]
-
-

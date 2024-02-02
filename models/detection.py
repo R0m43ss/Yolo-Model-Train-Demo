@@ -14,6 +14,9 @@ class Detection:
     
     def __init__(self, class_name):
         self.Class = class_name
+        self.__objects_count = 0
+        self.__objects_total = 0
+        self.__workers = np.array([])
     
     def add_count(self, count_per_frame = 1):
         self.__objects_count += count_per_frame
@@ -43,6 +46,7 @@ class DetectionData:
     __detections = np.array([])
     
     def __init__(self):
+        self.__detections = np.array([])
         self.__detections = np.append(self.__detections, [ Detection("machine"), Detection("worker"), Detection("fence") ])
         
     def get_objects_count(self, class_name):
