@@ -1,50 +1,63 @@
 # IMPORTS
 from xmlrpc.client import Boolean
 import numpy as np
+from models.distance_per_frame import DistancePerFrame
 
 
 # CLASS
 class Worker(object): 
     __id = 0
+    __coords = np.array([])
     __distances = np.array([])
-    __distances_per_video = [np.array([]), np.array([])]
+    __distance_lists = [np.array([]), np.array([])]
 
-    def __init__(self, id, distances, index = 0):
-        self.__id = id        
-        self.__distances = distances     
+    def __init__(self, id, coord, frame, distance, index = 0):
+        self.__id = id       
+        self.__coords = np.array([coord])
+        self.__distances = np.array([DistancePerFrame(distance, frame)])        
+
+        self.__distance_lists[0] = np.zeros(0)
+        self.__distance_lists[1] = np.zeros(0)
+        
         if 0 <= index <= 1:
-            self.__distances_per_video[index] = distances
+            self.__distance_lists[index] = np.array([distance])
     
     def check_by_id(self, id) -> Boolean:
         return self.__id == id
 
-    def add_distance_value(self, distance, index = 0):
-        self.__distances = np.append(self.__distances, distance)
+    def add_distance_value(self, frame, distance, index = 0):
+        self.__distances = np.append(self.__distances, DistancePerFrame(distance, frame))        
+
         if 0 <= index <= 1:
-            self.__distances_per_video[index] = np.append(self.__distances_per_video[index], distance)
+            self.__distance_lists[index] = np.append(self.__distance_lists[index], distance)
 
-    def is_enough_data(self, count) -> Boolean:
-        return len(self.__distances) >= count
+    def add_coord_value(self, coord):
+        self.__coords = np.append(self.__coords, coord)
 
-    def is_distance_decreasing(self) -> Boolean:
+    def is_distance_decreasing(self, frame, fences) -> Boolean:
+        if len(fences) > 0:
+            coords = list(filter(lambda coord: coord.Frame == frame, self.__coords))
+            if len(coords) > 0:
+                coord = coords[0]
+                for fence in fences:
+                    if (fence.X1 < coord.X1 < fence.X2 or fence.X1 < coord.X2 < fence.X2) and (fence.Y1 < coord.Y2 < fence.Y2):
+                        return False
+
         avg_first = 0        
         avg_last = 0
 
-        length_first = len(self.__distances_per_video[0])
-        length_last = len(self.__distances_per_video[1])
-
-        if len(self.__distances_per_video[0]) > 0:
-            avg_first = np.average(self.__distances_per_video[0])
+        if len(self.__distance_lists[0]) > 0:
+            avg_first = np.average(self.__distance_lists[0])
             
-        if len(self.__distances_per_video[1]) > 0:
-            avg_last = np.average(self.__distances_per_video[1])   
+        if len(self.__distance_lists[1]) > 0:
+            avg_last = np.average(self.__distance_lists[1])   
             
         if avg_first == 0 and avg_last == 0:
             return False
         if avg_first == 0 and avg_last > 0:
-            return self.__decreasing(self.__distances_per_video[1], 1)
+            return self.__decreasing(self.__distance_lists[1], 1)
         if avg_last == 0 and avg_first > 0:
-            return self.__decreasing(self.__distances_per_video[0], 0)
+            return self.__decreasing(self.__distance_lists[0], 0)
                 
         return avg_first > avg_last
 

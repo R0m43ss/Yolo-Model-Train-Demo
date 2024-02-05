@@ -23,13 +23,17 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="main.py" />
-    <Compile Include="models\detection.py" />
+    <Compile Include="models\detection\detection.py" />
+    <Compile Include="models\detection\detection_data.py" />
+    <Compile Include="models\detection\detection_coords.py" />
+    <Compile Include="models\distance_per_frame.py" />
     <Compile Include="models\worker.py" />
     <Compile Include="modules\distance.py" />
     <Compile Include="modules\predict.py" />
     <Compile Include="modules\train.py" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="models\detection\" />
     <Folder Include="modules\" />
     <Folder Include="models\" />
   </ItemGroup>
