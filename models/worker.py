@@ -10,6 +10,7 @@ class Worker(object):
     __coords = np.array([])
     __distances = np.array([])
     __distance_lists = [np.array([]), np.array([])]
+    __behind_fence_count = 0
 
     def __init__(self, id, coord, frame, distance, index = 0):
         self.__id = id       
@@ -35,12 +36,17 @@ class Worker(object):
         self.__coords = np.append(self.__coords, coord)
 
     def is_distance_decreasing(self, frame, fences) -> Boolean:
+        distances_count = round(len(self.__distances) / 2)  
+        if self.__behind_fence_count >= distances_count:
+            return False
+
         if len(fences) > 0:
             coords = list(filter(lambda coord: coord.Frame == frame, self.__coords))
             if len(coords) > 0:
                 coord = coords[0]
                 for fence in fences:
                     if (fence.X1 < coord.X1 < fence.X2 or fence.X1 < coord.X2 < fence.X2) and (fence.Y1 < coord.Y2 < fence.Y2):
+                        self.__behind_fence_count += 1
                         return False
 
         avg_first = 0        

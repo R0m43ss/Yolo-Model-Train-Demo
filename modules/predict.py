@@ -9,7 +9,7 @@ from modules.distance import find_distance, find_focal_length
 
 
 # GLOBALS
-VIDEOS_DIR = os.path.join('.', 'data', 'data_predict', 'videos')
+VIDEOS_DIR = os.path.join('.', 'data', 'data_predict', 'test')
 THRESHOLD = 0.5
 ALERT_MESSAGE = "ALERT"
 
