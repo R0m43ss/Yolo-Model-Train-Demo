@@ -1,4 +1,4 @@
-# IMPORTS
+""" IMPORTS """
 import traceback
 import configparser
 import tensorflow as tf
@@ -12,7 +12,7 @@ tf.get_logger().setLevel('ERROR')
 logging.set_verbosity(logging.ERROR)
 
 
-# FUNCTIONS
+""" FUNCTIONS """
 def yolo_train_model(epochs_count = 100) -> Boolean:
     print('\n### YOLO: START TRAINING MODEL\n')
     try:

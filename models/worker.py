@@ -1,10 +1,10 @@
-# IMPORTS
+""" IMPORTS """
 from xmlrpc.client import Boolean
 import numpy as np
 from models.distance_per_frame import DistancePerFrame
 
 
-# CLASS
+""" CLASS """
 class Worker(object): 
     __id = 0
     __coords = np.array([])

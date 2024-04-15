@@ -1,6 +1,7 @@
-# IMPORTS
+""" IMPORTS """
 import os
 import traceback
+import configparser
 import cv2
 from xmlrpc.client import Boolean
 from ultralytics import YOLO
@@ -8,16 +9,23 @@ from models.detection.detection_data import DetectionData
 from modules.distance import find_distance, find_focal_length
 
 
-# GLOBALS
+""" GLOBALS """
 VIDEOS_DIR = os.path.join('.', 'data', 'data_predict', 'test')
 THRESHOLD = 0.5
 ALERT_MESSAGE = "ALERT"
 
 
-# FUNCTIONS
+""" FUNCTIONS """
 def predict_videos(train_result_folder = 'train') -> Boolean:  
     print('\n### START DETECTING VIDEOS\n')
     try:
+        model_path = os.path.join('.', 'runs', 'detect', train_result_folder, 'weights', 'last.pt')
+        model = YOLO(model_path)
+        focal_length = find_focal_length(model) 
+        
+        config = configparser.ConfigParser()
+        config.read('detect_config.ini') 
+    
         allFiles = os.listdir(VIDEOS_DIR)    
 
         for file in allFiles:
@@ -30,11 +38,7 @@ def predict_videos(train_result_folder = 'train') -> Boolean:
             cap = cv2.VideoCapture(video_path)
             if not cap.isOpened():
                 print(f'cannot open file "{video_path}"')
-                continue
-
-            model_path = os.path.join('.', 'runs', 'detect', train_result_folder, 'weights', 'last.pt')
-            model = YOLO(model_path)
-            focal_length = find_focal_length(model)            
+                continue        
 
             detection_data = DetectionData()
             detection_data.load(model, video_path, focal_length, THRESHOLD)

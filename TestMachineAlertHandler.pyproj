@@ -30,6 +30,9 @@
     <Compile Include="models\worker.py" />
     <Compile Include="modules\distance.py" />
     <Compile Include="modules\predict.py" />
+    <Compile Include="modules\tf_predict.py" />
+    <Compile Include="modules\tf_pycoral_predict.py" />
+    <Compile Include="modules\tf_utils.py" />
     <Compile Include="modules\train.py" />
   </ItemGroup>
   <ItemGroup>

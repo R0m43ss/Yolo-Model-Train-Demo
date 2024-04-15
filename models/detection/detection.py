@@ -1,10 +1,10 @@
-# IMPORTS
+""" IMPORTS """
 import numpy as np
 from models.detection.detection_coords import DetectionCoords
 from models.worker import Worker
 
 
-# CLASS
+""" CLASS """
 class Detection:
     Class = ""
     __objects_count = 0

@@ -1,4 +1,4 @@
-# CLASS
+""" CLASS """
 class DetectionCoords:
     Frame = 0
     X1 = 0
